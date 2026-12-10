@@ -55,6 +55,7 @@ Settings savedSettings;
 Preferences preferences;
 Button selectButton(encoderSwitch);
 Button backButton(backPin);
+bool selectUsed = false;
 bool backArmed = false;
 bool dirty = true;
 bool i2cReady = false;
@@ -167,7 +168,9 @@ void moveDial(int steps, uint32_t now) {
 
     if (!ui.menu) {
         if (ui.link == media::Link::None) return;
-        const auto key = steps > 0 ? media::Key::Next : media::Key::Previous;
+        const auto key = ui.volumeHeld
+            ? (steps > 0 ? media::Key::VolumeUp : media::Key::VolumeDown)
+            : (steps > 0 ? media::Key::Next : media::Key::Previous);
         for (int i = 0; i < abs(steps); ++i) {
             if (!media::enqueue(key, savedSettings.mode)) {
                 showNotice(Notice::Busy, now);
@@ -213,6 +216,28 @@ void onSelect(uint32_t now) {
     } else if (ui.link != media::Link::None && !media::enqueue(media::Key::PlayPause, savedSettings.mode)) {
         showNotice(Notice::Busy, now);
     }
+}
+
+void updateDial(int steps, uint32_t now) {
+    const bool selectChanged = selectButton.update(now);
+    const bool backPressed = backButton.rawDown || backButton.down;
+    const bool selectHeld = selectButton.rawDown || selectButton.down;
+    const bool volumeHeld = !ui.menu && !backPressed && selectHeld;
+    dirty |= ui.volumeHeld != volumeHeld;
+    ui.volumeHeld = volumeHeld;
+
+    if (backPressed && selectHeld) selectUsed = true;
+    if (!backPressed && steps != 0) {
+        selectUsed |= volumeHeld;
+        moveDial(steps, now);
+    }
+
+    // Let a turn consume the press before deciding whether to send Play/Pause.
+    const bool actionEdge = ui.menu ? selectButton.down : !selectButton.down;
+    if (selectChanged && actionEdge && !backPressed && !selectUsed) {
+        onSelect(now);
+    }
+    if (!selectHeld) selectUsed = false;
 }
 
 void shortBack() {
@@ -282,6 +307,7 @@ void setup() {
     attachInterrupt(encoderA, onDialChange, CHANGE);
     attachInterrupt(encoderB, onDialChange, CHANGE);
     selectButton.begin();
+    selectUsed = selectButton.down;
     backButton.begin();
     backArmed = !backButton.down;
 
@@ -315,8 +341,7 @@ void loop() {
     const uint32_t position = dialPosition;
     const int steps = static_cast<int32_t>(position - lastDialPosition);
     lastDialPosition = position;
-    if (!backButton.down && steps != 0) moveDial(steps, now);
-    if (selectButton.update(now) && selectButton.down && !backButton.down) onSelect(now);
+    updateDial(steps, now);
 
     media::Key key;
     if (media::takeSent(key) && !ui.menu) {
@@ -331,6 +356,12 @@ void loop() {
                 break;
             case media::Key::PlayPause:
                 showNotice(Notice::PlayPause, now);
+                break;
+            case media::Key::VolumeDown:
+                showNotice(Notice::VolumeDown, now);
+                break;
+            case media::Key::VolumeUp:
+                showNotice(Notice::VolumeUp, now);
                 break;
         }
     }

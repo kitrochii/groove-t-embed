@@ -5,7 +5,13 @@
 namespace media {
 enum class Mode : uint8_t { Auto, Usb, Bluetooth };
 enum class Link : uint8_t { None, Usb, Bluetooth };
-enum class Key : uint16_t { Previous = 0xB6, PlayPause = 0xCD, Next = 0xB5 };
+enum class Key : uint16_t {
+    Previous = 0xB6,
+    PlayPause = 0xCD,
+    Next = 0xB5,
+    VolumeUp = 0xE9,
+    VolumeDown = 0xEA,
+};
 
 void begin();
 Link activeLink(Mode mode);

@@ -1,64 +1,66 @@
 <h1 align="center">GROOVE</h1>
-<p align="center"><strong>Медиапульт для ПК на LILYGO T-Embed CC1101</strong></p>
+<p align="center"><strong>A USB and Bluetooth media dial for the LILYGO T-Embed CC1101</strong></p>
 <p align="center">
   <a href="https://github.com/kitrochii/groove-t-embed/releases/latest"><img alt="GitHub release" src="https://img.shields.io/github/v/release/kitrochii/groove-t-embed?style=flat-square&amp;color=daf972"></a>
   <img alt="ESP32-S3" src="https://img.shields.io/badge/ESP32--S3-T--Embed%20CC1101-2e3735?style=flat-square">
   <img alt="USB HID and Bluetooth LE" src="https://img.shields.io/badge/HID-USB%20%2F%20Bluetooth%20LE-2e3735?style=flat-square">
 </p>
 <p align="center">
-  <a href="https://github.com/kitrochii/groove-t-embed/releases/latest/download/Groove-T-Embed-CC1101.bin"><strong>Скачать прошивку (.bin)</strong></a> ·
-  <a href="#установка-через-launcher">Установка</a> ·
-  <a href="#сборка-из-исходников">Сборка</a>
+  <a href="https://github.com/kitrochii/groove-t-embed/releases/latest/download/Groove-T-Embed-CC1101.bin"><strong>Download firmware (.bin)</strong></a> ·
+  <a href="#install-with-launcher">Install</a> ·
+  <a href="#controls">Controls</a> ·
+  <a href="#build-from-source">Build</a>
 </p>
 
-Поворачивайте энкодер, чтобы листать треки, и нажимайте его, чтобы поставить музыку на паузу. На экране — виниловая пластинка, активное подключение, заряд батареи и подсветка последней команды. Groove работает как стандартный HID-пульт: отдельная программа на ПК не нужна.
+Turn the dial to skip tracks, tap to play or pause, and hold while turning to adjust your PC's volume. The display shows a vinyl record, the active connection, battery charge, and the last command sent. Groove uses standard HID media controls, so there's no companion app to install.
 
-## Экраны
+## Screens
 
-| USB · следующий трек | Bluetooth · воспроизведение / пауза |
+| USB · Next track | Volume · Hold and turn |
 | :---: | :---: |
-| <img src="docs/screenshots/usb.png" width="320" alt="Главный экран Groove: USB, выделена команда Next track"> | <img src="docs/screenshots/bluetooth.png" width="320" alt="Главный экран Groove: Bluetooth, выделена команда Play / Pause, янтарный акцент"> |
-| **Настройки · выбор акцента** | **Глубокий сон · подсказка перед выключением** |
-| <img src="docs/screenshots/settings.png" width="320" alt="Экран настроек Groove, выбран сиреневый акцент"> | <img src="docs/screenshots/sleep.png" width="320" alt="Главный экран с полной полосой удержания и подсказкой Release to sleep"> |
+| <img src="docs/screenshots/usb.png" width="320" alt="Groove over USB with Next track highlighted"> | <img src="docs/screenshots/volume.png" width="320" alt="Volume up with the Louder control highlighted"> |
+| **Bluetooth · Play / Pause** | **Settings · Accent color** |
+| <img src="docs/screenshots/bluetooth.png" width="320" alt="Groove over Bluetooth with Play / Pause highlighted in amber"> | <img src="docs/screenshots/settings.png" width="320" alt="Groove settings with the Lilac accent selected"> |
 
-Рендеры экранов получены из кода интерфейса прошивки. [Макет интерфейса](preview.svg).
+Screens rendered from the firmware UI. [Original mockup](preview.svg).
 
-## Установка через Launcher
+## Install with Launcher
 
-1. Скачайте [`Groove-T-Embed-CC1101.bin`](https://github.com/kitrochii/groove-t-embed/releases/latest/download/Groove-T-Embed-CC1101.bin) и скопируйте его на microSD.
-2. Откройте **Launcher → SD**, выберите файл, затем **Install**. Образ приложения устанавливается в слот Launcher.
-3. Подключите USB-C **кабелем с передачей данных** либо добавьте **Groove Media Dial** в настройках Bluetooth ПК. В режиме **Auto** USB имеет приоритет, а при его отсутствии команды идут по Bluetooth LE.
+1. Download [`Groove-T-Embed-CC1101.bin`](https://github.com/kitrochii/groove-t-embed/releases/latest/download/Groove-T-Embed-CC1101.bin) and copy it to a microSD card.
+2. Open **Launcher → SD**, select the file, then choose **Install**. Launcher installs Groove into an application slot.
+3. Use a **USB-C data cable** or pair **Groove Media Dial** in your PC's Bluetooth settings. **Auto** prefers USB and falls back to Bluetooth LE.
 
-Поддерживаемая плата: **LILYGO T-Embed CC1101**, ESP32-S3, ST7789 320 × 170. У обычной T-Embed без CC1101 другая разводка.
+**Supported hardware:** LILYGO **T-Embed CC1101** with ESP32-S3 and a 320 × 170 ST7789 display. The original T-Embed without CC1101 has a different pinout.
 
-## Управление
+## Controls
 
-| Действие | На главном экране |
+| Gesture | Action |
 |---|---|
-| Поворот вправо / влево | Следующий / предыдущий трек |
-| Нажатие энкодера | Воспроизведение / пауза |
-| Короткое нажатие рычажка «Назад» | Открыть настройки |
-| Удержание «Назад» 1,5 с и отпускание | Глубокий сон |
+| Turn the dial right / left | Next / previous track |
+| Tap the dial | Play / pause |
+| Hold the dial down and turn right / left | Volume up / down |
+| Tap the Back lever | Open settings |
+| Hold Back for 1.5 seconds, then release | Deep sleep |
 
-В настройках поверните энкодер, чтобы выбрать строку, и нажмите его, чтобы изменить значение. Повторное нажатие сохраняет настройку. Рычажок «Назад» отменяет редактирование или закрывает меню. Доступны режим подключения, яркость, акцент **Lime / Lilac / Amber** и инверсия направления энкодера. В режиме **Bluetooth** кабель можно оставить подключённым для питания.
+**Settings:** Turn the dial to select an item, press to edit, and press again to save. Back cancels the edit or closes the menu. Choose a connection mode, brightness, accent (**Lime / Lilac / Amber**), or dial direction. In **Bluetooth** mode, you can leave USB connected for power while sending commands over Bluetooth.
 
-Чтобы разбудить плату, нажмите рычажок «Назад» ещё раз. Если в Launcher разрешён запуск после Deep Sleep, нажмите энкодер на его стартовом экране, чтобы открыть меню. При установке без Launcher после пробуждения снова запустится Groove.
+**Waking up:** Press Back again. If Launcher is configured to run after deep sleep, press the dial on its startup screen to open the menu. A standalone installation wakes straight into Groove. [Preview of the sleep prompt](docs/screenshots/sleep.png).
 
-Экран подтверждает отправку команды. Название трека и состояние воспроизведения недоступны через стандартные HID-медиаклавиши.
+The screen confirms which command was sent. Standard HID media controls don't return the track title, playback state, or actual PC volume level.
 
-## Сборка из исходников
+## Build from source
 
-Из корня репозитория с установленным [PlatformIO](https://platformio.org/install/cli):
+Run this from the repository root with [PlatformIO](https://platformio.org/install/cli) installed:
 
 ```sh
 pio run
 ```
 
-Образ приложения: `.pio/build/t-embed-cc1101/firmware.bin`. Его можно установить через Launcher.
+The application image is `.pio/build/t-embed-cc1101/firmware.bin`. You can install it with Launcher.
 
 <details>
-<summary>Установка без Launcher</summary>
+<summary>Install without Launcher</summary>
 
-Переведите плату в режим загрузчика ESP32-S3: удерживайте кнопку энкодера при подключении USB или сбросе, затем отпустите её после появления порта. Запустите `pio run -t upload`. Прямая загрузка записывает таблицу разделов и заменяет установленный Launcher.
+Enter ESP32-S3 bootloader mode: hold the dial button while plugging in USB or resetting the board, then release it once the port appears. Run `pio run -t upload`. This writes the partition table and replaces any installed Launcher.
 
 </details>

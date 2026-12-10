@@ -4,7 +4,7 @@
 
 enum class Setting : uint8_t { Link, Brightness, Accent, Direction, Count };
 enum class Accent : uint8_t { Lime, Lilac, Amber };
-enum class Notice : uint8_t { None, Previous, PlayPause, Next, Busy };
+enum class Notice : uint8_t { None, Previous, PlayPause, Next, VolumeDown, VolumeUp, Busy };
 
 struct Settings {
     media::Mode mode = media::Mode::Auto;
@@ -22,6 +22,7 @@ struct ScreenState {
     media::Link link = media::Link::None;
     int8_t battery = -1;
     bool charging = false;
+    bool volumeHeld = false;
     bool menu = false;
     bool editing = false;
     Setting selected = Setting::Link;
