@@ -19,6 +19,7 @@ constexpr uint8_t scl = 18;
 constexpr uint8_t batteryGauge = 0x55;
 constexpr uint8_t charger = 0x6B;
 constexpr uint32_t debounceMs = 25;
+constexpr uint32_t doubleClickMs = 300;
 constexpr uint32_t sleepHoldMs = 1500;
 constexpr uint32_t hintAfterMs = 220;
 constexpr uint32_t feedbackMs = 950;
@@ -55,6 +56,9 @@ Settings savedSettings;
 Preferences preferences;
 Button selectButton(encoderSwitch);
 Button backButton(backPin);
+enum class DialClick : uint8_t { Idle, WaitingForSecond, SecondPressed };
+DialClick dialClick = DialClick::Idle;
+uint32_t firstReleaseAt = 0;
 bool selectUsed = false;
 bool backArmed = false;
 bool dirty = true;
@@ -168,7 +172,7 @@ void moveDial(int steps, uint32_t now) {
 
     if (!ui.menu) {
         if (ui.link == media::Link::None) return;
-        const auto key = ui.volumeHeld
+        const auto key = ui.volumeMode
             ? (steps > 0 ? media::Key::VolumeUp : media::Key::VolumeDown)
             : (steps > 0 ? media::Key::Next : media::Key::Previous);
         for (int i = 0; i < abs(steps); ++i) {
@@ -218,29 +222,53 @@ void onSelect(uint32_t now) {
     }
 }
 
-void updateDial(int steps, uint32_t now) {
-    const bool selectChanged = selectButton.update(now);
-    const bool backPressed = backButton.rawDown || backButton.down;
-    const bool selectHeld = selectButton.rawDown || selectButton.down;
-    const bool volumeHeld = !ui.menu && !backPressed && selectHeld;
-    dirty |= ui.volumeHeld != volumeHeld;
-    ui.volumeHeld = volumeHeld;
-
-    if (backPressed && selectHeld) selectUsed = true;
-    if (!backPressed && steps != 0) {
-        selectUsed |= volumeHeld;
-        moveDial(steps, now);
+void updateHomeClick(bool selectChanged, uint32_t now) {
+    if (selectChanged && selectButton.down && dialClick == DialClick::WaitingForSecond &&
+        selectButton.changedAt - firstReleaseAt <= doubleClickMs) {
+        dialClick = DialClick::SecondPressed;
     }
 
-    // Let a turn consume the press before deciding whether to send Play/Pause.
-    const bool actionEdge = ui.menu ? selectButton.down : !selectButton.down;
-    if (selectChanged && actionEdge && !backPressed && !selectUsed) {
+    // Let a second press at the edge of the window finish debouncing first.
+    if (dialClick == DialClick::WaitingForSecond &&
+        now - firstReleaseAt >= doubleClickMs + debounceMs) {
+        dialClick = DialClick::Idle;
         onSelect(now);
     }
+
+    if (!selectChanged || selectButton.down || selectUsed) return;
+    if (dialClick == DialClick::SecondPressed) {
+        dialClick = DialClick::Idle;
+        ui.volumeMode = !ui.volumeMode;
+        showNotice(Notice::None, now);
+    } else {
+        dialClick = DialClick::WaitingForSecond;
+        firstReleaseAt = selectButton.changedAt;
+    }
+}
+
+void updateDial(int steps, uint32_t now) {
+    const bool selectChanged = selectButton.update(now);
+    const bool selectHeld = selectButton.rawDown || selectButton.down;
+    if (backButton.rawDown || backButton.down) {
+        dialClick = DialClick::Idle;
+        selectUsed = selectHeld;
+        return;
+    }
+
+    if (ui.menu) {
+        // Keep menu navigation immediate; double-click only applies on the home screen.
+        if (steps != 0) moveDial(steps, now);
+        if (selectChanged && selectButton.down && !selectUsed) onSelect(now);
+    } else {
+        updateHomeClick(selectChanged, now);
+        if (steps != 0) moveDial(steps, now);
+    }
+
     if (!selectHeld) selectUsed = false;
 }
 
 void shortBack() {
+    dialClick = DialClick::Idle;
     if (ui.editing) {
         ui.settings = savedSettings;
         ui.editing = false;
@@ -347,10 +375,12 @@ void loop() {
     if (media::takeSent(key) && !ui.menu) {
         switch (key) {
             case media::Key::Previous:
+                if (ui.volumeMode) break;
                 ui.recordPhase = (ui.recordPhase + 29) % 32;
                 showNotice(Notice::Previous, now);
                 break;
             case media::Key::Next:
+                if (ui.volumeMode) break;
                 ui.recordPhase = (ui.recordPhase + 3) % 32;
                 showNotice(Notice::Next, now);
                 break;
@@ -358,10 +388,10 @@ void loop() {
                 showNotice(Notice::PlayPause, now);
                 break;
             case media::Key::VolumeDown:
-                showNotice(Notice::VolumeDown, now);
+                if (ui.volumeMode) showNotice(Notice::VolumeDown, now);
                 break;
             case media::Key::VolumeUp:
-                showNotice(Notice::VolumeUp, now);
+                if (ui.volumeMode) showNotice(Notice::VolumeUp, now);
                 break;
         }
     }

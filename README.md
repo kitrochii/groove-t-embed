@@ -12,11 +12,11 @@
   <a href="#build-from-source">Build</a>
 </p>
 
-Turn the dial to skip tracks, tap to play or pause, and hold while turning to adjust your PC's volume. The display shows a vinyl record, the active connection, battery charge, and the last command sent. Groove uses standard HID media controls, so there's no companion app to install.
+Double-click the dial to switch between **Tracks** and **Volume**, then turn it to skip tracks or adjust your PC's volume. A single tap plays or pauses in either mode. The display shows the active mode, connection, battery charge, and last command sent. Groove uses standard HID media controls, so there's no companion app to install.
 
 ## Screens
 
-| USB · Next track | Volume · Hold and turn |
+| Tracks · Next track | Volume · Volume up |
 | :---: | :---: |
 | <img src="docs/screenshots/usb.png" width="320" alt="Groove over USB with Next track highlighted"> | <img src="docs/screenshots/volume.png" width="320" alt="Volume up with the Louder control highlighted"> |
 | **Bluetooth · Play / Pause** | **Settings · Accent color** |
@@ -36,11 +36,14 @@ Screens rendered from the firmware UI. [Original mockup](preview.svg).
 
 | Gesture | Action |
 |---|---|
-| Turn the dial right / left | Next / previous track |
+| Turn the dial right / left in **Tracks** | Next / previous track |
+| Turn the dial right / left in **Volume** | Volume up / down |
 | Tap the dial | Play / pause |
-| Hold the dial down and turn right / left | Volume up / down |
+| Double-click the dial | Switch between **Tracks** and **Volume** |
 | Tap the Back lever | Open settings |
 | Hold Back for 1.5 seconds, then release | Deep sleep |
+
+Groove starts in **Tracks**. After a single tap, it waits briefly for a second tap before sending Play / Pause, so switching modes leaves playback alone.
 
 **Settings:** Turn the dial to select an item, press to edit, and press again to save. Back cancels the edit or closes the menu. Choose a connection mode, brightness, accent (**Lime / Lilac / Amber**), or dial direction. In **Bluetooth** mode, you can leave USB connected for power while sending commands over Bluetooth.
 

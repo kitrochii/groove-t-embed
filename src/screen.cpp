@@ -51,10 +51,6 @@ void transportIcon(Notice key, int x, int y, uint16_t color) {
     } else if (key == Notice::VolumeDown || key == Notice::VolumeUp) {
         draw->fillRect(x + 1, y + 4, 9, 2, color);
         if (key == Notice::VolumeUp) draw->fillRect(x + 5, y + 1, 2, 8, color);
-    } else if (key == Notice::None) {
-        draw->fillRect(x, y + 3, 4, 4, color);
-        draw->fillTriangle(x + 2, y + 5, x + 6, y, x + 6, y + 9, color);
-        draw->drawFastVLine(x + 9, y + 2, 6, color);
     } else {
         draw->fillRect(x + 2, y, 2, 10, color);
         draw->fillRect(x + 7, y, 2, 10, color);
@@ -66,7 +62,8 @@ void header(const ScreenState &state, uint16_t accent) {
     draw->fillCircle(18, 16, 2, canvas);
     caption("GROOVE", 30, 13, ink);
     draw->drawFastVLine(84, 11, 12, frame);
-    caption(state.menu ? "SETUP" : "MEDIA DIAL", 94, 13, muted);
+    const char *section = state.volumeMode ? "VOLUME" : "TRACKS";
+    caption(state.menu ? "SETUP" : section, 94, 13, state.menu ? muted : accent);
 
     char level[6] = "--";
     if (state.battery >= 0) snprintf(level, sizeof(level), "%d%%", state.battery);
@@ -97,7 +94,7 @@ void record(uint8_t phase, uint16_t accent) {
 
 void shortcut(int x, int width, Notice key, Notice notice, uint16_t accent,
               const char *label) {
-    const bool lit = key != Notice::None && key == notice;
+    const bool lit = key == notice;
     const uint16_t fill = lit ? accent : panel;
     const uint16_t color = lit ? canvas : ink;
     draw->fillRoundRect(x, 135, width, 25, 7, fill);
@@ -131,8 +128,8 @@ void home(const ScreenState &state, uint16_t accent) {
             break;
     }
     if (state.link != media::Link::None) {
-        title = "Ready";
-        detail = "Hold + turn for volume";
+        title = state.volumeMode ? "Volume" : "Ready";
+        detail = state.volumeMode ? "Double-click for tracks" : "Double-click for volume";
         switch (state.notice) {
             case Notice::Previous: title = "Previous"; break;
             case Notice::PlayPause: title = "Play / Pause"; break;
@@ -144,12 +141,6 @@ void home(const ScreenState &state, uint16_t accent) {
         }
         if (state.notice == Notice::Busy) detail = "Media keys are queued";
         else if (state.notice != Notice::None) detail = "Media key sent";
-
-        if (state.volumeHeld && state.notice != Notice::VolumeDown &&
-            state.notice != Notice::VolumeUp && state.notice != Notice::Busy) {
-            title = "Volume";
-            detail = "Turn to adjust";
-        }
     }
 
     const uint16_t statusColor = state.link == media::Link::None ? muted : accent;
@@ -158,9 +149,9 @@ void home(const ScreenState &state, uint16_t accent) {
     text(title, 126, 62, 4, ink);
     text(detail, 126, 98, 2, muted);
 
-    if (state.volumeHeld) {
+    if (state.volumeMode) {
         shortcut(12, 83, Notice::VolumeDown, state.notice, accent, "QUIETER");
-        shortcut(101, 118, Notice::None, state.notice, accent, "VOLUME");
+        shortcut(101, 118, Notice::PlayPause, state.notice, accent, "PLAY / PAUSE");
         shortcut(225, 83, Notice::VolumeUp, state.notice, accent, "LOUDER");
     } else {
         shortcut(12, 83, Notice::Previous, state.notice, accent, "PREV");

@@ -22,7 +22,7 @@ struct ScreenState {
     media::Link link = media::Link::None;
     int8_t battery = -1;
     bool charging = false;
-    bool volumeHeld = false;
+    bool volumeMode = false;
     bool menu = false;
     bool editing = false;
     Setting selected = Setting::Link;
