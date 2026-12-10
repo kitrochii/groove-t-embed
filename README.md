@@ -1,12 +1,12 @@
 <h1 align="center">GROOVE</h1>
 <p align="center"><strong>A USB and Bluetooth media dial for the LILYGO T-Embed CC1101</strong></p>
 <p align="center">
-  <a href="https://github.com/kitrochii/groove-t-embed/releases/latest"><img alt="GitHub release" src="https://img.shields.io/github/v/release/kitrochii/groove-t-embed?style=flat-square&amp;color=daf972"></a>
+  <a href="https://github.com/kitrochii/groove-t-embed/tags"><img alt="Latest version" src="https://img.shields.io/github/v/tag/kitrochii/groove-t-embed?sort=semver&amp;style=flat-square&amp;color=daf972"></a>
   <img alt="ESP32-S3" src="https://img.shields.io/badge/ESP32--S3-T--Embed%20CC1101-2e3735?style=flat-square">
   <img alt="USB HID and Bluetooth LE" src="https://img.shields.io/badge/HID-USB%20%2F%20Bluetooth%20LE-2e3735?style=flat-square">
 </p>
 <p align="center">
-  <a href="https://github.com/kitrochii/groove-t-embed/releases/latest/download/Groove-T-Embed-CC1101.bin"><strong>Download firmware (.bin)</strong></a> ·
+  <a href="https://raw.githubusercontent.com/kitrochii/groove-t-embed/main/firmware/Groove-T-Embed-CC1101.bin"><strong>Download firmware (.bin)</strong></a> ·
   <a href="#install-with-launcher">Install</a> ·
   <a href="#controls">Controls</a> ·
   <a href="#build-from-source">Build</a>
@@ -26,7 +26,7 @@ Screens rendered from the firmware UI. [Original mockup](preview.svg).
 
 ## Install with Launcher
 
-1. Download [`Groove-T-Embed-CC1101.bin`](https://github.com/kitrochii/groove-t-embed/releases/latest/download/Groove-T-Embed-CC1101.bin) and copy it to a microSD card.
+1. Download [`Groove-T-Embed-CC1101.bin`](https://raw.githubusercontent.com/kitrochii/groove-t-embed/main/firmware/Groove-T-Embed-CC1101.bin) and copy it to a microSD card.
 2. Open **Launcher → SD**, select the file, then choose **Install**. Launcher installs Groove into an application slot.
 3. Use a **USB-C data cable** or pair **Groove Media Dial** in your PC's Bluetooth settings. **Auto** prefers USB and falls back to Bluetooth LE.
 
